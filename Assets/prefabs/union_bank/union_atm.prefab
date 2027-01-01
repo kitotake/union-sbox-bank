@@ -1,0 +1,109 @@
+{
+  "RootObject": {
+    "__guid": "76b4582d-ab71-4b49-91a9-64b541ddf003",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "union_atm",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Sandbox.ModelRenderer",
+        "__guid": "1c12297c-bef0-4cb7-855c-2fcc0adcc2de",
+        "__enabled": true,
+        "Flags": 0,
+        "BodyGroups": 18446744073709551615,
+        "CreateAttachments": false,
+        "LightmapOffset": null,
+        "LodOverride": null,
+        "MaterialGroup": null,
+        "MaterialOverride": null,
+        "Materials": null,
+        "Model": {
+          "Id": "e1f28768-68bb-43e7-98f8-4016509dcaaf",
+          "Path": "atm/atm.vmdl"
+        },
+        "OnComponentDestroy": null,
+        "OnComponentDisabled": null,
+        "OnComponentEnabled": null,
+        "OnComponentFixedUpdate": null,
+        "OnComponentStart": null,
+        "OnComponentUpdate": null,
+        "RenderOptions": {
+          "GameLayer": true,
+          "OverlayLayer": false,
+          "BloomLayer": false,
+          "AfterUILayer": false
+        },
+        "RenderType": "On",
+        "Tint": "1,1,1,1"
+      },
+      {
+        "__type": "UnionBank.UnionAtm",
+        "__guid": "c2b51dd2-dad1-4cae-8711-054f4782d823",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ],
+    "Children": [
+      {
+        "__guid": "ffc9d843-0d4c-4bc1-aa21-d86a0f00d619",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "collider",
+        "Position": "-3.91586304,0,39.8096466",
+        "Rotation": "0,0,0,1",
+        "Scale": "0.639616251,0.718785822,1.6417805",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [
+          {
+            "__type": "Sandbox.BoxCollider",
+            "__guid": "be1e0660-3a20-4ccd-ad36-1ce715359ea1",
+            "__enabled": true,
+            "Flags": 0,
+            "Center": "0,0,0.103210449",
+            "ColliderFlags": 0,
+            "Elasticity": null,
+            "Friction": null,
+            "IsTrigger": false,
+            "OnComponentDestroy": null,
+            "OnComponentDisabled": null,
+            "OnComponentEnabled": null,
+            "OnComponentFixedUpdate": null,
+            "OnComponentStart": null,
+            "OnComponentUpdate": null,
+            "OnObjectTriggerEnter": null,
+            "OnObjectTriggerExit": null,
+            "OnTriggerEnter": null,
+            "OnTriggerExit": null,
+            "RollingResistance": null,
+            "Scale": "50,50,50.2064209",
+            "Static": false,
+            "Surface": null,
+            "SurfaceVelocity": "0,0,0"
+          }
+        ],
+        "Children": []
+      }
+    ]
+  },
+  "ResourceVersion": 2,
+  "__references": [
+    "master.atm#95170"
+  ],
+  "__version": 2
+}

@@ -1,0 +1,48 @@
+{
+  "AddonId": "6f0b6a52-3c1e-4d7b-9a44-51c2e8d07b31",
+  "Name": "Union Bank",
+  "Description": "Banque, distributeurs 3D, cartes, terminaux de paiement, virements, intérêts, blanchisseurs et braquages.",
+  "InjectInEditor": true,
+  "GlobalConfigType": "UbSettings",
+  "GlobalBaseConfig": "{\"MaxTransaction\":1000000,\"CardPrice\":0,\"IronPrice\":10000,\"GoldPrice\":50000,\"DiamondPrice\":200000,\"NormalLimit\":100000,\"IronLimit\":150000,\"GoldLimit\":450000,\"DiamondLimit\":1500000,\"LimitIsBalance\":false,\"ApplyGovernmentTax\":true,\"HistorySize\":30,\"LaunderingEnabled\":true,\"LaunderFeePercent\":30,\"LaunderDelaySeconds\":300,\"LaunderMinimum\":100,\"LaunderMaximum\":50000,\"LaunderCapacity\":500000,\"LaunderCooldownSeconds\":600,\"AlertAmount\":100000,\"RobberyEnabled\":true,\"PoliceMinimum\":2,\"RobberyDurationSeconds\":180,\"RobberyRadius\":250,\"GlobalCooldownSeconds\":900,\"VaultCooldownSeconds\":1800,\"RewardMinimum\":5000,\"RewardMaximum\":15000,\"AutoWanted\":true,\"AtmRobberyEnabled\":true,\"AtmPoliceMinimum\":1,\"AtmRobberySeconds\":60,\"AtmRewardMinimum\":1000,\"AtmRewardMaximum\":4000,\"AtmDownSeconds\":1200,\"AtmWaitSeconds\":300,\"TerminalSeconds\":120,\"InterestEnabled\":true,\"InterestMinutes\":60,\"InterestMaximum\":5000,\"NormalInterest\":0,\"IronInterest\":0.2,\"GoldInterest\":0.5,\"DiamondInterest\":1}",
+  "Contents": [
+    {
+      "Id": "38686279-5d13-428d-bc36-9a71d62c0550",
+      "Name": "Union Bank - Distributeur",
+      "Type": "Fixture",
+      "Description": "Distributeur Union Bank.",
+      "PrimaryReference": "fixtures/union_bank/union_atm.prefab",
+      "WorldModelPath": "atm/atm.vmdl",
+      "IconPath": "",
+      "BaseConfig": "{}"
+    },
+    {
+      "Id": "0a67e1b7-f59f-4845-8656-f175733dc2e8",
+      "Name": "Union Bank - Coffre",
+      "Type": "Fixture",
+      "Description": "Coffre braquable.",
+      "PrimaryReference": "fixtures/union_bank/union_coffre.prefab",
+      "WorldModelPath": "models/dev/box.vmdl",
+      "IconPath": "",
+      "BaseConfig": "{}"
+    },
+    {
+      "Id": "e9ee36bc-0bfc-42fa-8bda-754eee630e08",
+      "Name": "Union Bank - Terminal de paiement",
+      "Type": "Fixture",
+      "Description": "Terminal à poser sur un comptoir : les joueurs se paient par carte.",
+      "PrimaryReference": "fixtures/union_bank/union_terminal.prefab",
+      "WorldModelPath": "models/tpe.vmdl",
+      "IconPath": "",
+      "BaseConfig": "{}"
+    }
+  ],
+  "Permissions": [],
+  "Suggestions": {
+    "Jobs": [],
+    "Content": [],
+    "MarketItems": []
+  },
+  "__references": [],
+  "__version": 0
+}
