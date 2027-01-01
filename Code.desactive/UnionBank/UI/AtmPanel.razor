@@ -1,0 +1,191 @@
+@using System
+@using System.Linq
+@using Dxura.RP.Game
+@using Sandbox
+@using Sandbox.UI
+@namespace UnionBank
+@inherits PanelComponent
+
+<root>
+	<div class="window">
+		<div class="header">
+			<label class="title">UNION BANK</label>
+			<div class="close" onclick=@Close>Fermer</div>
+		</div>
+
+		@if ( Data == null )
+		{
+			<label class="info">Connexion à la banque…</label>
+		}
+		else
+		{
+			<div class="balances">
+				<div class="box"><label class="cap">Compte</label><label class="value">@Money( Balance )</label></div>
+				<div class="box"><label class="cap">Liquide</label><label class="value">@Money( Data.Cash )</label></div>
+				<div class="box dirty"><label class="cap">Argent sale</label><label class="value">@Money( Data.Dirty )</label></div>
+			</div>
+
+			@if ( !Data.HasCard )
+			{
+				<label class="info">Une carte bancaire est nécessaire pour utiliser ce distributeur.</label>
+				<div class="button" onclick=@(() => Atm.RequestCard())>Obtenir une carte (@Money( Data.CardPrice ))</div>
+			}
+			else
+			{
+				<label class="section">Montant</label>
+				<TextEntry class="field" Value:bind=@AmountText />
+				<div class="line">
+					@foreach ( var preset in Presets )
+					{
+						<div class="button small" onclick=@(() => AmountText = preset.ToString())>@preset</div>
+					}
+				</div>
+				<div class="line">
+					<div class="button" onclick=@Deposit>Déposer</div>
+					<div class="button" onclick=@Withdraw>Retirer</div>
+				</div>
+
+				<label class="section">Virement (SteamID ou nom exact)</label>
+				<TextEntry class="field" Value:bind=@Target />
+				<div class="line wrap">
+					@foreach ( var other in Data.Players )
+					{
+						<div class="button small" onclick=@(() => Target = other.SteamId.ToString())>@other.Name</div>
+					}
+				</div>
+				<div class="line"><div class="button" onclick=@Transfer>Virer le montant</div></div>
+
+				@if ( Data.History.Length > 0 )
+				{
+					<label class="section">Dernières opérations</label>
+					@foreach ( var line in Data.History )
+					{
+						<label class="history">@Describe( line )</label>
+					}
+				}
+			}
+
+			@if ( !string.IsNullOrEmpty( Message ) )
+			{
+				<label class="message @(Success ? "ok" : "bad")">@Message</label>
+			}
+		}
+	</div>
+</root>
+
+@code
+{
+	static readonly int[] Presets = { 100, 500, 1000, 5000 };
+
+	UnionAtm Atm { get; set; }
+	AtmData Data { get; set; }
+	string AmountText { get; set; } = "100";
+	string Target { get; set; } = "";
+	string Message { get; set; } = "";
+	bool Success { get; set; }
+	int _version;
+	TimeSince _sinceRefresh;
+
+	// Le solde synchronisé par DXRP est plus à jour que le dernier message reçu.
+	long Balance => Player.Local.IsValid() ? Player.Local.BankBalance : Data?.Bank ?? 0;
+
+	public static void Open( UnionAtm atm )
+	{
+		var panel = Find( atm.Scene );
+		if ( !panel.IsValid() )
+		{
+			var go = new GameObject( true, "Union Bank - interface" );
+			go.NetworkMode = NetworkMode.Never;
+			go.Components.Create<ScreenPanel>().ZIndex = 150;
+			panel = go.Components.Create<AtmPanel>();
+		}
+		panel.Atm = atm;
+		panel.Data = null;
+		panel.Message = "";
+		panel._sinceRefresh = 0;
+		atm.RequestData();
+	}
+
+	public static void Receive( UnionAtm atm, AtmData data )
+	{
+		var panel = Find( atm.Scene );
+		if ( !panel.IsValid() || panel.Atm != atm || data == null ) return;
+		panel.Data = data;
+		// Un simple rafraîchissement n'efface pas le dernier message.
+		if ( !string.IsNullOrEmpty( data.Message ) )
+		{
+			panel.Message = data.Message;
+			panel.Success = data.Success;
+		}
+		panel._version++;
+	}
+
+	static AtmPanel Find( Scene scene ) => scene.GetAllComponents<AtmPanel>().FirstOrDefault();
+
+	protected override void OnUpdate()
+	{
+		if ( Input.EscapePressed )
+		{
+			Input.EscapePressed = false;
+			Close();
+			return;
+		}
+		if ( !Atm.IsValid() || !Player.Local.IsValid() || Player.Local.IsDead || !ModalInteractionRange.Contains( Player.Local, Atm ) )
+		{
+			Close();
+			return;
+		}
+		Mouse.Visibility = MouseVisibility.Visible;
+		if ( _sinceRefresh > 3f )
+		{
+			_sinceRefresh = 0;
+			Atm.RequestData();
+		}
+	}
+
+	void Close()
+	{
+		Mouse.Visibility = MouseVisibility.Auto;
+		GameObject.Destroy();
+	}
+
+	bool TryAmount( out int amount )
+	{
+		if ( int.TryParse( AmountText?.Replace( " ", "" ), out amount ) && amount > 0 ) return true;
+		Message = "Saisissez un montant entier positif.";
+		Success = false;
+		_version++;
+		return false;
+	}
+
+	void Deposit() { if ( TryAmount( out var amount ) ) Atm.RequestDeposit( amount ); }
+	void Withdraw() { if ( TryAmount( out var amount ) ) Atm.RequestWithdraw( amount ); }
+	void Transfer() { if ( TryAmount( out var amount ) ) Atm.RequestTransfer( Target, amount ); }
+
+	static string Money( long value ) => $"{value:N0} $";
+
+	static string Describe( AtmLine line )
+	{
+		var kind = line.Kind switch
+		{
+			"deposit" => "Dépôt",
+			"withdraw" => "Retrait",
+			"transfer" => "Virement envoyé",
+			"received" => "Virement reçu",
+			"card" => "Carte bancaire",
+			"robbery" => "Butin",
+			_ => line.Kind
+		};
+		var status = line.Status switch
+		{
+			"done" => "",
+			"cancelled" => " (annulé)",
+			"refunded" => " (remboursé)",
+			_ => " (à vérifier)"
+		};
+		return $"{kind} : {Money( line.Amount )}{status}";
+	}
+
+	protected override int BuildHash() =>
+		HashCode.Combine( _version, Data == null, Balance, Message, AmountText, Target );
+}
