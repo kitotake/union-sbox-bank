@@ -7,7 +7,8 @@ Banque : distributeur utilisé sur la machine 3D, 4 cartes, dépôts, retraits, 
 ## Ce qui est vérifié, et ce qui ne l'est pas
 
 Hors jeu, avec le moteur de scripts de s&box (26.12.26) et le vrai `package.dxura.rp.dll` : les 15 scripts compilent avec et sans
-l'inventaire, et 44 tests passent (42 pour la banque, 2 avec les vrais scripts de l'inventaire).
+l'inventaire, et 46 tests passent (45 pour la banque, 1 avec les vrais scripts de l'inventaire). Les tests T41 à T45 font vraiment attendre
+les réponses de DXRP, comme sur un serveur avec une clé. L'éditeur, sans clé, répond tout de suite : il ne montre pas ces cas.
 
 En partie dans l'éditeur, joueur seul et hôte, actions lancées par script, avec l'inventaire puis sans :
 - achat des cartes, passage à un niveau supérieur, solde insuffisant, dépôt au-dessus de la limite refusé ;
@@ -143,5 +144,8 @@ Une valeur impossible est ramenée à une valeur sûre.
 `ub_bank` règles, `ub_book` registre des personnages et journaux, `ub_trade` braquages et demandes de paiement, `ub_terminal` terminal de paiement, `ub_service` réseau, `ub_entities` distributeur et coffre, `ub_screen` et `ub_session` écran et
 caméra du distributeur, `ub_npc` personnages et commande, `ub_window` guichet, blanchisseur et console.
 Tests des règles : `tests/scripts/ub_tests.csx`. Tests avec l'inventaire : `tests/scripts_inventaire/ub_link_tests.csx`.
+Les lancer tous : `sh tests/lancer.sh` (.NET 11 et s&box installés).
+
+Attendre dans un script : Breen refuse `GameTask` (erreur seulement à l'exécution) et `Task.Delay`. Utiliser `UbTasks.Finish`.
 
 `Assets/prefabs/union_bank/`, `Assets/items/` et `scenes/union_bank.scene` appartiennent à l'ancienne version C# et ne servent pas ici.

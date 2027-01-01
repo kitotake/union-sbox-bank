@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using Sandbox;
 
@@ -21,6 +22,14 @@ public class UbFakeGame : UbGame
 	public List<int> Crash = new List<int>();
 	public int Calls;
 	public Action During;
+	/// <summary>Secondes d'attente réelle avant chaque réponse, comme DXRP quand il appelle son API. 0 : réponse immédiate.</summary>
+	public float Slow;
+
+	public static async Task Pause( float seconds )
+	{
+		Task wait = TaskSource.Create( CancellationToken.None ).DelayRealtimeSeconds( seconds );
+		await wait;
+	}
 
 	public void Join( long id, string name, long bank, long wallet )
 	{
@@ -47,6 +56,7 @@ public class UbFakeGame : UbGame
 
 	public override async Task<bool> Charge( long id, int amount, string reason, bool bank )
 	{
+		if ( Slow > 0 ) await Pause( Slow );
 		if ( !Next() ) return false;
 		var from = bank ? Banks : Wallets;
 		if ( from[id] < amount ) return false;
@@ -56,6 +66,7 @@ public class UbFakeGame : UbGame
 
 	public override async Task<bool> Credit( long id, int amount, string reason, bool bank )
 	{
+		if ( Slow > 0 ) await Pause( Slow );
 		if ( !Next() ) return false;
 		var to = bank ? Banks : Wallets;
 		to[id] += amount;
@@ -746,6 +757,109 @@ public static class UbTests
 		game.Banks[B] = 99950;
 		var till = new UbTill();
 		Check( !Run( bank.Transfer( A, "Marc", 100 ) ).Ok && Run( bank.Transfer( A, "Marc", 50 ) ).Ok && !till.Ask( bank, B, 1, 0 ).Ok, "virement et terminal" );
+	}
+
+	// --- DXRP ne répond pas tout de suite : avec une clé serveur, chaque mouvement en banque attend son API.
+
+	/// <summary>Attend une réponse en vérifiant qu'elle n'est pas immédiate et que le joueur reste verrouillé jusqu'au bout.</summary>
+	static async Task<UbReply> Slow( UbBank bank, Task<UbReply> operation )
+	{
+		Check( !operation.IsCompleted, "l'opération attend DXRP" );
+		Check( !Run( bank.Withdraw( A, 1 ) ).Ok, "verrouillé pendant l'attente" );
+		for ( int i = 0; i < 200 && !operation.IsCompleted; i++ ) await UbFakeGame.Pause( 0.01f );
+		Check( operation.IsCompleted, "l'opération se termine" );
+		return await operation;
+	}
+
+	static UbFakeGame SlowGame()
+	{
+		var game = Game();
+		game.Slow = 0.05f;
+		return game;
+	}
+
+	/// <summary>Le joueur peut de nouveau utiliser sa banque.</summary>
+	static async Task Free( UbBank bank )
+	{
+		var reply = await Slow( bank, bank.Withdraw( A, 1 ) );
+		Check( reply.Ok, "le verrou est rendu : " + reply.Message );
+	}
+
+	public static async Task T41_attente_depot_retrait_virement()
+	{
+		var game = SlowGame();
+		var bank = WithCard( game, new UbStore() );
+		var deposit = await Slow( bank, bank.Deposit( A, 300 ) );
+		Check( deposit.Ok && Last( bank ) == "done" && game.Banks[A] == 1300 && game.Wallets[A] == 200, "dépôt : " + deposit.Message );
+		var withdraw = await Slow( bank, bank.Withdraw( A, 800 ) );
+		Check( withdraw.Ok && Last( bank ) == "done" && game.Banks[A] == 500 && game.Wallets[A] == 1000, "retrait : " + withdraw.Message );
+		var transfer = await Slow( bank, bank.Transfer( A, "Marc", 100 ) );
+		Check( transfer.Ok && Last( bank ) == "done" && game.Banks[A] == 400 && game.Banks[B] == 300 && game.Total == 1700, "virement : " + transfer.Message );
+		await Free( bank );
+	}
+
+	public static async Task T42_attente_puis_refus_rembourse()
+	{
+		for ( int kind = 0; kind < 3; kind++ )
+		{
+			var game = SlowGame();
+			var bank = WithCard( game, new UbStore() );
+			game.Refused.Add( 2 );
+			var task = kind == 0 ? bank.Deposit( A, 100 ) : kind == 1 ? bank.Withdraw( A, 100 ) : bank.Transfer( A, "Marc", 100 );
+			var reply = await Slow( bank, task );
+			Check( !reply.Ok && Last( bank ) == "refunded" && game.Banks[A] == 1000 && game.Wallets[A] == 500 && game.Total == 1700, "remboursé, opération " + kind );
+			await Free( bank );
+		}
+	}
+
+	public static async Task T43_attente_puis_panne_a_verifier()
+	{
+		for ( int call = 1; call <= 2; call++ )
+			for ( int kind = 0; kind < 3; kind++ )
+			{
+				var game = SlowGame();
+				var bank = WithCard( game, new UbStore() );
+				game.Crash.Add( call );
+				var task = kind == 0 ? bank.Deposit( A, 100 ) : kind == 1 ? bank.Withdraw( A, 100 ) : bank.Transfer( A, "Marc", 100 );
+				var reply = await Slow( bank, task );
+				Check( !reply.Ok && reply.Unsure && Last( bank ) == "A_VERIFIER" && game.Total <= 1700, $"opération {kind}, appel {call}" );
+				await Free( bank );
+			}
+	}
+
+	public static async Task T44_attente_carte_terminal_interets()
+	{
+		var game = SlowGame();
+		var bank = WithCard( game, new UbStore() );
+		bank.Settings.IronPrice = 300;
+		var card = await Slow( bank, bank.BuyCard( A, 1 ) );
+		Check( card.Ok && bank.Account( A ).CardTier == 1 && game.Banks[A] == 700, "carte : " + card.Message );
+
+		var till = new UbTill();
+		Check( till.Ask( bank, B, 200, 0 ).Ok, "demande" );
+		var paid = await Slow( bank, till.Pay( bank, A, till.Number, 200 ) );
+		Check( paid.Ok && !till.Waiting && game.Banks[A] == 500 && game.Banks[B] == 400, "terminal : " + paid.Message );
+
+		game.Banks[A] = 100000;
+		await bank.Interest( 0 );
+		Task interest = bank.Interest( 3600 );
+		Check( !interest.IsCompleted && !Run( bank.Withdraw( A, 1 ) ).Ok, "versement en attente" );
+		await interest;
+		Check( game.Banks[A] == 100200 && Last( bank ) == "done", $"intérêts : {game.Banks[A]}" );
+		await Free( bank );
+	}
+
+	public static async Task T45_depart_pendant_l_attente()
+	{
+		var game = SlowGame();
+		var store = new UbStore();
+		var bank = WithCard( game, store );
+		var task = bank.Deposit( A, 100 );
+		bank.Forget( A );
+		var reply = await Slow( bank, task );
+		Check( reply.Ok && game.Banks[A] == 1100 && game.Total == 1700, "dépôt terminé" );
+		Check( Bank( game, store ).Account( A ).History.Last().Status == "done", "enregistré" );
+		await Free( bank );
 	}
 }
 

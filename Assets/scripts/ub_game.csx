@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using Sandbox;
 using Dxura.RP.Game;
@@ -8,7 +9,7 @@ using Dxura.RP.Shared;
 
 /// <summary>
 /// Breen refuse « await » dans un try ou un finally : on attend la fin de la tâche, puis on regarde son état.
-/// GameTask est placé dans une variable car Breen n'accepte que des Task explicites.
+/// GameTask et Task.Delay n'existent pas dans Breen : l'erreur n'apparaît qu'à l'exécution. TaskSource, lui, est exposé aux scripts.
 /// </summary>
 public static class UbTasks
 {
@@ -16,9 +17,11 @@ public static class UbTasks
 
 	public static async Task<bool> Finish( Task task )
 	{
-		while ( !task.IsCompleted )
+		if ( !task.IsCompleted )
 		{
-			Task wait = GameTask.DelayRealtimeSeconds( 0.02f );
+			// WhenAny rend la main quand la tâche est finie, même en échec, sans relancer son erreur.
+			var tasks = new Task[] { task };
+			Task wait = TaskSource.Create( CancellationToken.None ).WhenAny( tasks );
 			await wait;
 		}
 		if ( task.IsCompletedSuccessfully ) return true;
