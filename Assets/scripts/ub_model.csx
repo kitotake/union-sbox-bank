@@ -156,6 +156,8 @@ public static class UbCards
 	public static string Name( int tier ) => tier == 1 ? "Iron" : tier == 2 ? "Gold" : tier == 3 ? "Diamant" : "Normale";
 	/// <summary>Classe de style de la carte dessinée.</summary>
 	public static string Style( int tier ) => tier == 1 ? "iron" : tier == 2 ? "gold" : tier == 3 ? "diamond" : "normal";
+	/// <summary>Modèle 3D de la carte.</summary>
+	public static string Model( int tier ) => $"models/union_bank/union_card_{(tier == 1 ? "iron" : tier == 2 ? "gold" : tier == 3 ? "diamant" : "normale")}.vmdl";
 	public static int Price( UbSettings settings, int tier ) => tier == 1 ? settings.IronPrice : tier == 2 ? settings.GoldPrice : tier == 3 ? settings.DiamondPrice : settings.CardPrice;
 	public static int Limit( UbSettings settings, int tier ) => tier == 1 ? settings.IronLimit : tier == 2 ? settings.GoldLimit : tier == 3 ? settings.DiamondLimit : settings.NormalLimit;
 	/// <summary>Intérêts en pourcentage, 0 s'ils sont désactivés.</summary>

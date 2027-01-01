@@ -124,33 +124,38 @@ public class UbTillFlow
 }
 
 /// <summary>
-/// Géométrie de models/tpe.vmdl, mesurée sur le modèle : bas du clavier vers +X, droite du joueur vers +Y.
+/// Géométrie de models/union_bank/noma_tpe.vmdl, mesurée sur le modèle : bas du clavier vers +X, droite du joueur vers +Y.
 /// </summary>
 public static class UbTillModel
 {
 	public const float Width = 480f;
-	public const float Height = 368f;
+	public const float Height = 344f;
 	/// <summary>Taille d'un pixel de l'écran dans le monde.</summary>
-	public const float Pixel = 0.00629f;
+	public const float Pixel = 0.00649f;
 
-	public static Vector3 Normal() => new Vector3( 0.138f, 0f, 0.9904f );
-	public static Vector3 Screen() => new Vector3( -1.364f, 0.119f, 2.279f ) + Normal() * 0.03f;
+	public static Vector3 Normal() => new Vector3( 0.1045f, 0f, 0.9945f );
+	public static Vector3 Screen() => new Vector3( -0.905f, -0.095f, 1.805f ) + Normal() * 0.03f;
 	/// <summary>Zone sans contact, derrière l'écran.</summary>
-	public static Vector3 Tap() => new Vector3( -2.95f, 0.12f, 2.5f );
+	public static Vector3 Tap() => new Vector3( -2.84f, 0f, 2.12f );
 
-	/// <summary>« 0 » à « 9 », « CANCEL » (rouge), « effacer » (jaune), « ENTER » (vert). null ailleurs. Rayon dans le repère du terminal.</summary>
+	static readonly string[] Keys = new string[]
+	{
+		"1", "2", "3", null,
+		"4", "5", "6", "CANCEL",
+		"7", "8", "9", "effacer",
+		null, "0", "00", "ENTER"
+	};
+
+	/// <summary>« 0 » à « 9 », « 00 », « CANCEL » (rouge), « effacer » (jaune), « ENTER » (vert). null ailleurs, et pour la virgule et le menu. Rayon dans le repère du terminal.</summary>
 	public static string KeyAt( Vector3 origin, Vector3 direction )
 	{
 		var hit = new Vector3[1];
-		if ( !UbAtmModel.Hit( origin, direction, new Vector3( 2.442f, 0f, 1.62f ), new Vector3( 0.2072f, 0f, 0.9783f ), hit ) ) return null;
+		if ( !UbAtmModel.Hit( origin, direction, new Vector3( 1.883f, 0f, 1.627f ), Normal(), hit ) ) return null;
 		int line = -1;
-		for ( int i = 0; i < 5; i++ ) if ( MathF.Abs( hit[0].x - (1.186f + i * 0.63f) ) <= 0.3f ) line = i;
+		for ( int i = 0; i < 4; i++ ) if ( MathF.Abs( hit[0].x - (1.122f + i * 0.7616f) ) <= 0.36f ) line = i;
 		int column = -1;
-		for ( int i = 0; i < 3; i++ ) if ( MathF.Abs( hit[0].y - (-0.932f + i * 1.056f) ) <= 0.48f ) column = i;
-		if ( line < 0 || column < 0 ) return null;
-		if ( line == 4 ) return column == 0 ? "CANCEL" : column == 1 ? "effacer" : "ENTER";
-		if ( line == 3 ) return column == 1 ? "0" : null;
-		return (line * 3 + column + 1).ToString();
+		for ( int i = 0; i < 4; i++ ) if ( MathF.Abs( hit[0].y - (i == 3 ? 1.111f : -1.316f + i * 0.788f) ) <= 0.38f ) column = i;
+		return line < 0 || column < 0 ? null : Keys[line * 4 + column];
 	}
 }
 
@@ -200,8 +205,8 @@ public class UbTerminal : Component, Component.IPressable
 		if ( t > 1.5f ) { _card.Destroy(); return; }
 		// La carte descend sur la zone sans contact, attend, puis repart.
 		float away = t < 0.4f ? 1f - t / 0.4f : t > 1.1f ? (t - 1.1f) / 0.4f : 0f;
-		_card.LocalPosition = UbTillModel.Tap() + new Vector3( -4f * away, 0f, 0.5f + 3f * away );
-		_card.LocalRotation = Rotation.From( 8f + 20f * away, 0f, 0f );
+		_card.LocalPosition = UbTillModel.Tap() + new Vector3( -4f * away, 0f, 0.75f + 3f * away );
+		_card.LocalRotation = Rotation.From( 20f + 10f * away, 0f, 0f );
 	}
 
 	protected override void OnFixedUpdate()
@@ -286,11 +291,11 @@ public class UbTerminal : Component, Component.IPressable
 
 	/// <summary>Paiement accepté : la carte passe devant le terminal, visible par tous.</summary>
 	[Rpc.Broadcast( NetFlags.HostOnly )]
-	public void ShowCard()
+	public void ShowCard( int tier )
 	{
 		if ( Networking.IsDedicatedServer ) return;
 		if ( _card.IsValid() ) _card.Destroy();
-		_card = UbAtmProps.MakeCard();
+		_card = UbAtmProps.MakeCard( tier );
 		_card.SetParent( GameObject, false );
 		_cardTime = 0f;
 		Sound( "sounds/beep.sound" );
@@ -305,8 +310,8 @@ public class UbTerminalSession : UbSession
 	protected override Component Machine() => Terminal;
 	protected override bool Open() => Terminal.Flow != null;
 	protected override bool Busy() => Terminal.Flow.Page == "busy";
-	protected override Vector3 Eye() => new Vector3( 6.7f, 0.12f, 10.3f );
-	protected override Vector3 Look() => new Vector3( 1f, 0.12f, 1.7f );
+	protected override Vector3 Eye() => new Vector3( 6.4f, -0.05f, 10f );
+	protected override Vector3 Look() => new Vector3( 0.7f, -0.05f, 1.6f );
 	protected override float Fov() => 62f;
 	protected override string KeyAt( Vector3 origin, Vector3 direction ) => UbTillModel.KeyAt( origin, direction );
 	protected override void SetHover( string key ) { Terminal.Hover = key; }
@@ -363,12 +368,13 @@ public class UbTillPanel : Panel
 		if ( state == _shown ) return;
 		_shown = state;
 		DeleteChildren( true );
+		SetClass( "idle", flow == null && amount <= 0 );
 		SetClass( "good", flow != null && flow.Page == "result" && flow.Ok );
 		SetClass( "wrong", flow != null && flow.Page == "result" && !flow.Ok );
 		if ( flow == null )
 		{
 			if ( amount > 0 ) Lines( "À payer", UbText.Money( amount ), $"à {UbText.Short( seller, 20 )}", "E : payer par carte" );
-			else Lines( "UNION BANK", "Prêt", "Paiement par carte", "" );
+			else Lines( "UNION BANK", "Bienvenue", "Paiement par carte", "" );
 			return;
 		}
 		var view = flow.View;
@@ -393,12 +399,14 @@ public class UbTillPanel : Panel
 
 	const string Sheet = @"
 .ub-tpe {
-	position: absolute; width: 480px; height: 368px; overflow: hidden; background-color: #0b4f97; color: #ffffff; font-family: Poppins;
-	.tpe-top { position: absolute; top: 34px; width: 480px; justify-content: center; text-align: center; font-size: 32px; font-weight: 600; color: #bfe0ff; }
-	.tpe-sum { position: absolute; top: 92px; width: 480px; justify-content: center; text-align: center; font-size: 72px; font-weight: 700; }
-	.tpe-mid { position: absolute; top: 200px; left: 20px; width: 440px; justify-content: center; text-align: center; font-size: 29px; white-space: normal; }
-	.tpe-foot { position: absolute; top: 314px; width: 480px; height: 54px; justify-content: center; align-items: center; text-align: center; font-size: 25px; background-color: #083a72; }
+	position: absolute; width: 480px; height: 344px; border-radius: 22px; overflow: hidden; background-color: #0b4f97; color: #ffffff; font-family: Poppins;
+	.tpe-top { position: absolute; top: 26px; width: 480px; justify-content: center; text-align: center; font-size: 32px; font-weight: 600; color: #bfe0ff; }
+	.tpe-sum { position: absolute; top: 80px; width: 480px; justify-content: center; text-align: center; font-size: 72px; font-weight: 700; }
+	.tpe-mid { position: absolute; top: 184px; left: 20px; width: 440px; justify-content: center; text-align: center; font-size: 29px; white-space: normal; }
+	.tpe-foot { position: absolute; top: 290px; width: 480px; height: 54px; justify-content: center; align-items: center; text-align: center; font-size: 25px; background-color: #083a72; }
 }
+.ub-tpe.idle { background-color: #14283a; }
+.ub-tpe.idle .tpe-foot { background-color: #14283a; }
 .ub-tpe.good { background-color: #14774a; }
 .ub-tpe.wrong { background-color: #a8322f; }
 .ub-tpe.good .tpe-foot { background-color: #14774a; }

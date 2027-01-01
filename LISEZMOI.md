@@ -43,6 +43,7 @@ console à un joueur sans droits en partie réelle, alerte reçue par un policie
 | Gold | 450 000 $ | 50 000 $ | 0,5 % | `GoldLimit`, `GoldPrice`, `GoldInterest` |
 | Diamant | 1 500 000 $ | 200 000 $ | 1 % | `DiamondLimit`, `DiamondPrice`, `DiamondInterest` |
 
+- La carte vue en main, dans le distributeur et sur le terminal est celle du niveau du joueur (`models/union_bank/union_card_*.vmdl`).
 - La limite vaut **pour chaque dépôt**. Avec `LimitIsBalance` à `true`, elle devient le solde maximum du compte, aussi pour les virements, les ventes et les intérêts.
 - `MaxTransaction` limite aussi les retraits et virements.
 - Les cartes s'achètent au conseiller. Le distributeur ne vend la carte Normale que s'il n'y a aucun conseiller ouvert sur la carte.
@@ -54,7 +55,7 @@ console à un joueur sans droits en partie réelle, alerte reçue par un policie
 
 ## Terminal de paiement
 
-Modèle `lamodding.electronicpaymentterminal`, à poser sur un comptoir. Il s'utilise comme le distributeur, sur ses propres touches ou au clavier.
+Modèle `models/union_bank/noma_tpe.vmdl` (fourni avec l'addon, sources dans `model/`), à poser sur un comptoir. Il s'utilise comme le distributeur, sur ses propres touches ou au clavier.
 1. Le vendeur appuie sur E, tape le montant, puis la touche verte. L'écran affiche le montant à tout le monde.
 2. Le client appuie sur E, vérifie le vendeur et le montant, puis touche verte pour payer ou rouge pour refuser. Il lui faut une carte.
 3. L'argent passe du compte du client à celui du vendeur. La demande expire après `TerminalSeconds`, ou si le vendeur s'éloigne.

@@ -6,7 +6,7 @@
   "Ident": "union_sbox_bank",
   "Schema": 1,
   "IncludeSourceFiles": false,
-  "Resources": "scripts/*\naddons/*\nfixtures/*\nicons/*",
+  "Resources": "scripts/*\naddons/*\nfixtures/*\nicons/*\nmodels/*",
   "PublishUsedAssetsOnly": false,
   "PackageReferences": [],
   "EditorReferences": null,

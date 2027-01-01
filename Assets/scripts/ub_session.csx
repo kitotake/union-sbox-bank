@@ -256,15 +256,17 @@ public class UbAtmProps : Component
 		return go;
 	}
 
-	public static GameObject MakeCard()
+	/// <summary>La carte du niveau demandé : longueur X, puce vers +X, face vers +Z.</summary>
+	public static GameObject MakeCard( int tier )
 	{
 		var go = new GameObject( true, "Carte Union Bank" );
 		go.NetworkMode = NetworkMode.Never;
-		// Longueur X, largeur Y, épaisseur Z.
-		Part( go, Vector3.Zero, new Vector3( 3.4f, 2.15f, 0.06f ), new Color( 0.06f, 0.14f, 0.25f ) );
-		Part( go, new Vector3( 0.9f, 0f, 0.035f ), new Vector3( 0.5f, 0.42f, 0.03f ), new Color( 0.88f, 0.72f, 0.35f ) );
-		Part( go, new Vector3( -0.6f, 0.75f, 0.035f ), new Vector3( 1.7f, 0.22f, 0.03f ), new Color( 0.75f, 0.88f, 1f ) );
-		Part( go, new Vector3( -0.2f, -0.6f, 0.035f ), new Vector3( 2.4f, 0.14f, 0.03f ), new Color( 0.55f, 0.65f, 0.75f ) );
+		var card = new GameObject( true, "modèle" );
+		card.NetworkMode = NetworkMode.Never;
+		card.SetParent( go, false );
+		// Le modèle a sa longueur sur Y et sa puce vers -Y.
+		card.LocalRotation = Rotation.FromYaw( 90f );
+		card.Components.Create<ModelRenderer>().Model = Model.Load( UbCards.Model( tier ) );
 		return go;
 	}
 
@@ -303,7 +305,7 @@ public class UbAtmProps : Component
 			_cardState = entering ? 1 : 3;
 			if ( !_card.IsValid() )
 			{
-				_card = MakeCard();
+				_card = MakeCard( Atm.CardTier );
 				_card.SetParent( GameObject, false );
 			}
 		}
@@ -343,7 +345,7 @@ public class UbAtmProps : Component
 		var hand = player.Renderer.GetBoneObject( "hold_R" );
 		if ( !hand.IsValid() ) return;
 		_holder = player;
-		_held = MakeCard();
+		_held = MakeCard( Atm.CardTier );
 		_held.SetParent( hand, false );
 	}
 

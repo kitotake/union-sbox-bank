@@ -502,6 +502,12 @@ public static class UbTests
 		Check( UbAtmModel.KeyAt( new Vector3( -60f, 0f, 55f ), new Vector3( 1f, 0f, 0f ) ) == null, "derrière la machine" );
 	}
 
+	public static void T40_modeles_des_cartes()
+	{
+		Check( UbCards.Model( 0 ) == "models/union_bank/union_card_normale.vmdl" && UbCards.Model( 1 ) == "models/union_bank/union_card_iron.vmdl", "normale et iron" );
+		Check( UbCards.Model( 2 ) == "models/union_bank/union_card_gold.vmdl" && UbCards.Model( 3 ) == "models/union_bank/union_card_diamant.vmdl", "gold et diamant" );
+	}
+
 	public static void T29_quatre_cartes()
 	{
 		var game = Game();
@@ -611,9 +617,9 @@ public static class UbTests
 	{
 		// Un rayon vertical au-dessus de chaque touche du modèle.
 		var down = new Vector3( 0f, 0f, -1f );
-		Check( UbTillModel.KeyAt( new Vector3( 1.186f, -0.93f, 9f ), down ) == "1" && UbTillModel.KeyAt( new Vector3( 1.8f, 0.12f, 9f ), down ) == "5" && UbTillModel.KeyAt( new Vector3( 2.44f, 1.18f, 9f ), down ) == "9", "chiffres" );
-		Check( UbTillModel.KeyAt( new Vector3( 3.06f, 0.12f, 9f ), down ) == "0" && UbTillModel.KeyAt( new Vector3( 3.06f, 1.18f, 9f ), down ) == null, "zéro, et point sans effet" );
-		Check( UbTillModel.KeyAt( new Vector3( 3.7f, -0.93f, 9f ), down ) == "CANCEL" && UbTillModel.KeyAt( new Vector3( 3.7f, 0.12f, 9f ), down ) == "effacer" && UbTillModel.KeyAt( new Vector3( 3.7f, 1.18f, 9f ), down ) == "ENTER", "rouge, jaune, vert" );
+		Check( UbTillModel.KeyAt( new Vector3( 1.12f, -1.32f, 9f ), down ) == "1" && UbTillModel.KeyAt( new Vector3( 1.88f, -0.53f, 9f ), down ) == "5" && UbTillModel.KeyAt( new Vector3( 2.65f, 0.26f, 9f ), down ) == "9", "chiffres" );
+		Check( UbTillModel.KeyAt( new Vector3( 3.4f, -0.53f, 9f ), down ) == "0" && UbTillModel.KeyAt( new Vector3( 3.4f, 0.26f, 9f ), down ) == "00" && UbTillModel.KeyAt( new Vector3( 3.4f, -1.32f, 9f ), down ) == null && UbTillModel.KeyAt( new Vector3( 1.12f, 1.11f, 9f ), down ) == null, "zéro, double zéro, virgule et menu sans effet" );
+		Check( UbTillModel.KeyAt( new Vector3( 1.88f, 1.11f, 9f ), down ) == "CANCEL" && UbTillModel.KeyAt( new Vector3( 2.65f, 1.11f, 9f ), down ) == "effacer" && UbTillModel.KeyAt( new Vector3( 3.4f, 1.11f, 9f ), down ) == "ENTER", "rouge, jaune, vert" );
 		Check( UbTillModel.KeyAt( new Vector3( -1f, 0f, 9f ), down ) == null, "écran" );
 
 		var asked = new List<string>();
@@ -622,6 +628,13 @@ public static class UbTests
 		flow.SetView( new UbPayView { State = "free" }, 0 );
 		foreach ( var key in new string[] { "0", "1", "2", "5", "effacer", "0" } ) flow.Press( key );
 		Check( flow.Page == "amount" && flow.Amount == 120, "montant tapé" );
+		flow.Press( "00" );
+		Check( flow.Amount == 12000, "double zéro" );
+		flow.Press( "00" );
+		Check( flow.Amount == 1200000, "sept chiffres" );
+		flow.Press( "00" );
+		Check( flow.Amount == 1200000, "pas plus de sept chiffres" );
+		for ( int i = 0; i < 4; i++ ) flow.Press( "effacer" );
 		flow.SetView( new UbPayView { State = "free" }, 1 );
 		Check( flow.Amount == 120, "une mise à jour n'efface pas la saisie" );
 		flow.Press( "ENTER" );

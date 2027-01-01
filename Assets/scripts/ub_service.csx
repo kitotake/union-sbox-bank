@@ -188,6 +188,9 @@ public class UbService : Component, IGameEvents
 	}
 
 	/// <summary>Même chose devant un terminal de paiement. Le vendeur est prévenu aussi, s'il regarde encore le terminal.</summary>
+	/// <summary>Niveau de la carte à montrer. Normale si le compte ne peut pas être lu.</summary>
+	public int CardTier( long steamId ) => Bank.Account( steamId )?.CardTier ?? 0;
+
 	public async Task AnswerPay( UbTerminal terminal, long client, long seller, Task<UbReply> operation )
 	{
 		bool finished = await UbTasks.Finish( operation );
@@ -198,7 +201,7 @@ public class UbService : Component, IGameEvents
 		SendPay( terminal, client, reply );
 		if ( !reply.Ok ) return;
 		SendPay( terminal, seller, UbReply.Yes( "Paiement reçu." ) );
-		terminal.ShowCard();
+		terminal.ShowCard( CardTier( client ) );
 	}
 
 	public void SendPay( UbTerminal terminal, long steamId, UbReply reply )

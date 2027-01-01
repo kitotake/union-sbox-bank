@@ -28,8 +28,8 @@
         "MaterialOverride": null,
         "Materials": null,
         "Model": {
-          "Id": "ceb959f9-0fa9-4c28-bfa2-b3a170692fef",
-          "Path": "models/tpe.vmdl"
+          "Id": "531c8fd9-86c4-4594-99a7-b1660a7fb01d",
+          "Path": "models/union_bank/noma_tpe.vmdl"
         },
         "OnComponentDestroy": null,
         "OnComponentDisabled": null,
@@ -59,9 +59,9 @@
         "__version": 2,
         "Flags": 0,
         "Name": "collider",
-        "Position": "0.45,0.18,1.5",
+        "Position": "0,0,1.36",
         "Rotation": "0,0,0,1",
-        "Scale": "0.19,0.09,0.06",
+        "Scale": "0.184,0.087,0.0544",
         "Tags": "",
         "Enabled": true,
         "NetworkMode": 2,
@@ -102,8 +102,6 @@
     ]
   },
   "ResourceVersion": 2,
-  "__references": [
-    "lamodding.electronicpaymentterminal#155651"
-  ],
+  "__references": [],
   "__version": 2
 }

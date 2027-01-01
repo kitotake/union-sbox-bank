@@ -19,6 +19,7 @@ Les lots 1 à 4 sont faits : distributeur 3D, 4 cartes, conseiller, blanchisseur
   carte et billets), `UbAtm` (un seul joueur à la fois, hors service). `ub_ui.csx` (ancienne fenêtre) n'existe plus. Tests T26 à T28.
 
 - `ub_npc.csx` (personnages, `/bankadmin`), `ub_window.csx` (guichet, blanchisseur, console). Tests T29 à T31.
+- Cartes 3D par niveau : `UbCards.Model`, montrées par `UbAtmProps.MakeCard( niveau )`. Le serveur envoie le niveau (`UbAtm.CardTier`, `UbTerminal.ShowCard`).
 - Ancien cube blanchisseur retiré du `.dxaddon`, de la scène et des fixtures.
 
 ## Reste
@@ -31,9 +32,11 @@ Les lots 1 à 4 sont faits : distributeur 3D, 4 cartes, conseiller, blanchisseur
   Le 0 est en rangée 4, colonne 2.
 - Fente à carte (-1.26, 6.1, 45.5), sans contact (3.05, 6.2, 42.7), sortie des billets (11.85, 0.2, 36).
 
-## Mesures du modèle `models/tpe.vmdl` (bas du clavier vers +X, droite du joueur vers +Y)
-- Écran : centre (-1.364, 0.119, 2.279), 3.02 x 2.32, normale (0.138, 0, 0.990).
-- Touches, normale (0.207, 0, 0.978), point (2.442, 0, 1.62) : rangées x 1.19 / 1.81 / 2.44 / 3.07 / 3.71 ; colonnes y -0.93 / 0.12 / 1.18. Rangée 5 : rouge, jaune, vert.
+## Mesures du modèle `models/union_bank/noma_tpe.vmdl` (bas du clavier vers +X, droite du joueur vers +Y)
+- Agrandi 1,3 fois (`import_scale` 0.013 ; 0.01 = taille réelle) pour garder la place de l'ancien modèle. Changer l'échelle oblige à refaire ces mesures.
+- Écran : centre (-0.905, -0.095, 1.805), 3.11 x 2.23. Écran et touches ont la même normale (0.1045, 0, 0.9945).
+- Touches, point (1.883, 0, 1.627) : rangées x 1.12 / 1.88 / 2.65 / 3.41 ; colonnes y -1.32 / -0.53 / 0.26 / 1.11. Colonne 4 : menu (sans effet), rouge, jaune, vert. Rangée 4 : virgule (sans effet), 0, 00.
+- L'écran « Bienvenue » du modèle (groupe `ecran`, choix `vide` pour l'enlever) est caché derrière le panneau, qui affiche le sien : un reflet de lampe rendait celui du modèle illisible.
 - `UbSession` est la base commune du distributeur et du terminal. Breen refuse les classes `abstract` et `await` dans un `foreach`.
 
 ## API vérifiées dans des addons DXRP publiés

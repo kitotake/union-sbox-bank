@@ -32,7 +32,7 @@
       "Type": "Fixture",
       "Description": "Terminal à poser sur un comptoir : les joueurs se paient par carte.",
       "PrimaryReference": "fixtures/union_bank/union_terminal.prefab",
-      "WorldModelPath": "models/tpe.vmdl",
+      "WorldModelPath": "models/union_bank/noma_tpe.vmdl",
       "IconPath": "",
       "BaseConfig": "{}"
     }

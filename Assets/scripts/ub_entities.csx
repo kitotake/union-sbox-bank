@@ -11,6 +11,8 @@ public class UbAtm : Component, Component.IPressable
 {
 	/// <summary>SteamID du joueur qui utilise la machine, 0 si elle est libre.</summary>
 	[Sync( SyncFlags.FromHost )] public long User { get; set; }
+	/// <summary>Niveau de la carte du dernier utilisateur, pour montrer la bonne.</summary>
+	[Sync( SyncFlags.FromHost )] public int CardTier { get; set; }
 	/// <summary>Mis hors service par un administrateur.</summary>
 	[Sync( SyncFlags.FromHost )] public bool Closed { get; set; }
 	/// <summary>0 normal, 1 braquage en cours, 2 hors service après un braquage.</summary>
@@ -116,6 +118,7 @@ public class UbAtm : Component, Component.IPressable
 			service.Deny( id, down ? "Distributeur hors service." : "Distributeur déjà utilisé." );
 			return 0;
 		}
+		CardTier = service.CardTier( id );
 		User = id;
 		_until = RealTime.Now + 10;
 		return id;
