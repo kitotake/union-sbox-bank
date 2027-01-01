@@ -1,1 +1,0 @@
-{"Id":"bankcard","Label":"Carte bancaire","Description":"Nécessaire pour utiliser les distributeurs Union Bank.","IconPath":"icons/bankcard.png","Category":"Banque","MaxStack":1,"Weight":5,"Usable":false,"CanSplit":false,"EquipsBackpack":false}

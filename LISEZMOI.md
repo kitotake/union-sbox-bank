@@ -1,8 +1,8 @@
 # Union Bank pour DXRP (version scripts `.csx`)
 
 Banque : distributeur utilisé sur la machine 3D, 4 cartes, dépôts, retraits, virements, terminaux de paiement, intérêts, blanchisseurs, braquage du coffre et des distributeurs avec alerte police, console `/bankadmin`.
-**Elle n'a pas besoin de l'inventaire**, et utilise ses objets quand il est là. L'ancienne version C# est gardée dans `Code.desactive/` et
-`union_sbox_bank/` : DXRP ne charge pas le C# d'un addon publié, seulement les `.csx`.
+**Elle n'a pas besoin de l'inventaire**, et utilise ses objets quand il est là. L'ancienne version C# a été retirée le 1er janvier 2027
+(elle reste dans l'historique git, commit `abd2131`) : DXRP ne charge pas le C# d'un addon publié, seulement les `.csx`.
 
 ## Ce qui est vérifié, et ce qui ne l'est pas
 
@@ -147,5 +147,3 @@ Tests des règles : `tests/scripts/ub_tests.csx`. Tests avec l'inventaire : `tes
 Les lancer tous : `sh tests/lancer.sh` (.NET 11 et s&box installés).
 
 Attendre dans un script : Breen refuse `GameTask` (erreur seulement à l'exécution) et `Task.Delay`. Utiliser `UbTasks.Finish`.
-
-`Assets/prefabs/union_bank/`, `Assets/items/` et `scenes/union_bank.scene` appartiennent à l'ancienne version C# et ne servent pas ici.

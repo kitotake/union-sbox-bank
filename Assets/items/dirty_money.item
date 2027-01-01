@@ -1,1 +1,0 @@
-{"Id":"dirty_money","Label":"Argent sale","Description":"Butin illégal. À faire blanchir avant de pouvoir l’utiliser à la banque.","IconPath":"icons/dirty_money.png","Category":"Argent","MaxStack":100000,"Weight":0,"Usable":false,"CanSplit":true,"EquipsBackpack":false}
