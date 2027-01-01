@@ -1,17 +1,11 @@
-# Union s&box Economy
+# Union Bank
 
-Initial scaffold for wallet, bank, and transaction services in Union-RP.
+Banque d'Union-RP pour DXRP (s&box), en scripts `.csx` : distributeurs, 4 cartes, virements, terminal de paiement, intérêts, blanchisseurs, braquages et console `/bankadmin`.
 
-## Status
+- **Notice complète, réglages et installation :** [LISEZMOI.md](LISEZMOI.md)
+- **Reprendre le développement :** [REPRISE.md](REPRISE.md)
+- **Lancer les tests :** `sh tests/lancer.sh` (.NET 11 et s&box installés)
 
-No balances, transfers, salaries, bank accounts, or persistence behavior are implemented yet. This repository is only a module boundary and manifest scaffold.
+**État :** testée hors jeu et seul dans l'éditeur. Pas encore essayée à deux joueurs ni sur un serveur avec des joueurs.
 
-## Integration
-
-- Add-on id: `union_economy`.
-- Target gamemode: `unionrp`.
-- Framework dependency: `union_framework` API `0.1.x`.
-- Namespace: `UnionFramework.Economy`.
-- The server owns balances and validates every financial operation.
-- Financial changes must be traceable and protected against repeated requests.
-- The jobs module supplies salary rules; the economy module applies payments.
+Elle marche sans l'inventaire Union, et utilise ses objets quand il est là. L'ancienne version C# est dans `Code.desactive/`.
