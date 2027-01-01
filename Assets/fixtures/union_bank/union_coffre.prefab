@@ -1,0 +1,70 @@
+{
+  "RootObject": {
+    "__guid": "771d5dd6-c0d2-4f88-bd31-3d9ba1573cb0",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "union_coffre",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "UbVault",
+        "__guid": "fef43fb5-a911-42dc-a5c3-35e61e716746",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ],
+    "Children": [
+      {
+        "__guid": "35b250ea-dda1-442c-83d1-dc7d750a7116",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "corps",
+        "Position": "0,0,40",
+        "Rotation": "0,0,0,1",
+        "Scale": "1.2,0.8,1.6",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [
+          {
+            "__type": "Sandbox.ModelRenderer",
+            "__guid": "096bb9fe-28f9-4e59-a344-66b50a36b40e",
+            "__enabled": true,
+            "Flags": 0,
+            "Model": {
+              "Id": "8a84e5a0-01f8-0000-f0db-b088f8010000",
+              "Path": "models/dev/box.vmdl"
+            },
+            "Tint": "0.85,0.66,0.18,1"
+          },
+          {
+            "__type": "Sandbox.BoxCollider",
+            "__guid": "4b109a5f-4927-4a19-ad05-bafae38affc1",
+            "__enabled": true,
+            "Flags": 0,
+            "Center": "0,0,0",
+            "Scale": "50,50,50",
+            "Static": true
+          }
+        ],
+        "Children": []
+      }
+    ]
+  },
+  "ResourceVersion": 2,
+  "__references": [],
+  "__version": 2
+}

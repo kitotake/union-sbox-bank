@@ -1,0 +1,1 @@
+{"Id":"cash","Label":"Argent liquide","Description":"Billets utilisés pour les paiements et les dépôts à la banque.","IconPath":"icons/cash.png","Category":"Argent","MaxStack":100000,"Weight":0,"Usable":false,"CanSplit":true,"EquipsBackpack":false}
